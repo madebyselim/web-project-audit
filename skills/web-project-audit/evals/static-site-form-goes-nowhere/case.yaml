@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: static-site-form-goes-nowhere
+expected_outcome: |
+  Findings in Turkish. The most important ones are the contact form that shows success but sends nothing, and the leftover noindex. No comment on visual design.
+context:
+  scaffold_script: place-files.sh

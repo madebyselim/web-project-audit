@@ -1,0 +1,12 @@
+{
+  "name": "siparis",
+  "private": true,
+  "scripts": {
+    "build": "next build"
+  },
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "^19.0.0",
+    "@supabase/supabase-js": "^2.0.0"
+  }
+}

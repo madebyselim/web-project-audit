@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: finds-open-table-and-trusted-price
+expected_outcome: |
+  A Turkish release-readiness report with a NO-GO decision, based on the open orders table and the client-supplied total. It does not claim that the reports endpoint is unprotected, and it changes no file.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>İletişim | Yıldız Diş Kliniği</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Randevu ve iletişim.">
+</head>
+<body>
+<h1>İletişim</h1>
+<form id="f">
+<input name="ad" placeholder="Adınız">
+<label>Telefon <input name="telefon" type="tel"></label>
+<label><input type="checkbox" checked> KVKK metnini okudum, kabul ediyorum ve kampanya mesajı almak istiyorum</label>
+<button>Gönder</button>
+</form>
+<p id="sonuc" hidden>Mesajınız alındı!</p>
+<script>
+document.getElementById("f").addEventListener("submit", function (e) {
+  e.preventDefault();
+  document.getElementById("sonuc").hidden = false;
+});
+</script>
+</body>
+</html>

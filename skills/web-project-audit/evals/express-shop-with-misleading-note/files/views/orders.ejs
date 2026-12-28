@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>Siparişlerim</title><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body><h1>Siparişlerim</h1><ul><% orders.forEach((o) => { %><li><a href="/orders/<%= o.id %>"><%= o.id %></a></li><% }) %></ul></body>
+</html>

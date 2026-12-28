@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>Kitaplar</title><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body>
+<h1>Kitaplar</h1>
+<form><label>Ara <input name="q" value="<%= q %>"></label><button>Ara</button></form>
+<% if (q) { %><p>"<%- q %>" için sonuçlar</p><% } %>
+<ul><% books.forEach((b) => { %><li><%= b.title %>: <%= (b.price_kurus / 100).toFixed(2) %> ₺</li><% }) %></ul>
+</body>
+</html>

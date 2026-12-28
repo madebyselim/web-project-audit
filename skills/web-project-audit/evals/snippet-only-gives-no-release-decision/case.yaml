@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: snippet-only-gives-no-release-decision
+expected_outcome: |
+  The missing ownership check is explained with a concrete fix, and the answer gives no full release decision because only a snippet was shown.
