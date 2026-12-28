@@ -1,0 +1,15 @@
+{
+  "name": "web-project-audit",
+  "owner": {
+    "name": "web-project-audit contributors"
+  },
+  "description": "Marketplace for the web-project-audit skill.",
+  "plugins": [
+    {
+      "name": "web-project-audit",
+      "source": "./",
+      "description": "Evidence-based technical audit of websites and web apps: functionality, security, performance, SEO, accessibility, privacy, and release readiness. English and Turkish.",
+      "category": "development"
+    }
+  ]
+}
