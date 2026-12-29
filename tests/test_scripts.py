@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -459,6 +460,34 @@ class LiveSite(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("error", data)
         self.assertEqual(run("live_site_check.py", "--url", "ftp://a.test")[0], 2)
+
+
+class InstalledInsideProject(Case):
+    """Many agents keep skills in the project. Their files must not appear as defects of the project."""
+
+    def test_agent_skills_are_left_out_and_named(self):
+        shutil.copytree(SCRIPTS.parent, self.root / ".agents/skills/web-project-audit")
+        self.write(".claude/skills/team/other/SKILL.md", "---\nname: other\n---")
+        self.write(".claude/skills/team/other/run.js", "app.get('/x', (q, r) => r.send(eval(q.query.a)))")
+        self.write("index.html", "<!doctype html><html><body><a href='gone.html'>x</a></body></html>")
+        self.write("skills/shop/SKILL.md", "a page about our skills")
+        self.write("skills/shop/a.js", "eval(input)")
+        expected = [".agents/skills/web-project-audit", ".claude/skills/team/other"]
+        for script in ("project_inventory.py", "risk_leads.py", "static_html_check.py"):
+            data = run(script, "--root", str(self.root))[1]
+            self.assertEqual(sorted(data.pop("skipped_agent_skills")), expected, script)
+            self.assertNotIn("/skills/web-project-audit/", json.dumps(data), script)
+            self.assertNotIn("team/other", json.dumps(data), script)
+            if script == "risk_leads.py":  # a visible folder is project code
+                self.assertEqual({i["file"] for i in data["leads"]}, {"skills/shop/a.js"})
+            if script == "static_html_check.py":
+                self.assertIn("gone.html", json.dumps(data))
+
+    def test_auditing_a_skill_folder_itself_still_works(self):
+        self.write(".agents/skills/x/SKILL.md", "x")
+        self.write(".agents/skills/x/a.js", "eval(input)")
+        data = run("risk_leads.py", "--root", str(self.root / ".agents/skills/x"))[1]
+        self.assertEqual([i["file"] for i in data["leads"]], ["a.js"])
 
 
 REPORT = """# Rapor
