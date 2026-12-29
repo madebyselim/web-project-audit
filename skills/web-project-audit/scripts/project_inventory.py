@@ -137,6 +137,17 @@ def locked_versions(name: str, text: str) -> dict[str, list[str]]:
     return {k: sorted(v) for k, v in sorted(found.items()) if v}
 
 
+def split_agent_skills(root: Path, folder: str, dirs: list[str], skipped: list[str]) -> list[str]:
+    """Leave out skills installed in a hidden folder such as .agents/skills. They are tooling, not
+    the project, and this skill ships examples with deliberate defects."""
+    here = Path(folder).relative_to(root)
+    if not any(part.startswith(".") for part in here.parts):
+        return dirs
+    found = [d for d in dirs if (Path(folder) / d / "SKILL.md").is_file()]
+    skipped += [(here / d).as_posix() for d in found]
+    return [d for d in dirs if d not in found]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=".", help="project root (default: current directory)")
@@ -153,6 +164,7 @@ def main() -> int:
     env_names: set[str] = set()
     installed: list[dict] = []
     database, skipped_dirs = [], []
+    agent_skills: list[str] = []
     total, truncated = 0, False
     alias_used = next_page = False
 
@@ -160,7 +172,7 @@ def main() -> int:
         for d in dirs:
             if d in {"vendor", "dist", "build", "out", "target"}:  # sometimes real source
                 skipped_dirs.append((Path(folder) / d).relative_to(root).as_posix())
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        dirs[:] = split_agent_skills(root, folder, sorted(d for d in dirs if d not in SKIP_DIRS), agent_skills)
         for name in sorted(files):
             path = Path(folder) / name
             if path.is_symlink() or not path.is_file():
@@ -269,6 +281,7 @@ def main() -> int:
         "database_files_total": len(database),
         "database_files": sorted(database)[:LIMIT],
         "skipped_directories": sorted(skipped_dirs)[:LIMIT],
+        "skipped_agent_skills": sorted(agent_skills)[:LIMIT],
         "route_candidates_total": len(routes),
         "route_candidates": sorted(routes)[:LIMIT],
         "test_files_total": len(tests),

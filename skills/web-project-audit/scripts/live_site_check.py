@@ -207,7 +207,8 @@ def main() -> int:
         failed = urlsplit(page["url"])
         if failed.scheme == "https" and "CERTIFICATE" in page["error"]:
             out["tls"] = certificate(failed.hostname, failed.port or 443, args.timeout)
-        out["notes"] = ["Nothing was checked. A network or TLS problem here is BLOCKED until you know its cause."]
+        out["notes"] = ["Nothing was checked. A network or TLS problem here is BLOCKED until you know its cause. "
+                        "Many agent sandboxes have no network, so this alone does not show that the site is down."]
         print(json.dumps(out, indent=2, ensure_ascii=False))
         return 1
 

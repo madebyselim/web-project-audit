@@ -394,6 +394,17 @@ def endpoint_leads(rel: str, original: str, leads: list[dict]) -> None:
                 add("endpoint-no-visible-auth", match.start(), f"{match.group(1).upper()} {match.group(3)}", public)
 
 
+def split_agent_skills(root: Path, folder: str, dirs: list[str], skipped: list[str]) -> list[str]:
+    """Leave out skills installed in a hidden folder such as .agents/skills. They are tooling, not
+    the project, and this skill ships examples with deliberate defects."""
+    here = Path(folder).relative_to(root)
+    if not any(part.startswith(".") for part in here.parts):
+        return dirs
+    found = [d for d in dirs if (Path(folder) / d / "SKILL.md").is_file()]
+    skipped += [(here / d).as_posix() for d in found]
+    return [d for d in dirs if d not in found]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=".", help="project root (default: current directory)")
@@ -407,8 +418,9 @@ def main() -> int:
     sql: list[tuple[str, str]] = []
     sources: dict[str, str] = {}
     scanned = 0
+    agent_skills: list[str] = []
     for folder, dirs, files in os.walk(root, followlinks=False):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        dirs[:] = split_agent_skills(root, folder, sorted(d for d in dirs if d not in SKIP_DIRS), agent_skills)
         for name in sorted(files):
             path = Path(folder) / name
             suffix = path.suffix.lower()
@@ -451,7 +463,7 @@ def main() -> int:
             listed.append(lead)
     print(json.dumps({
         "root": str(root), "files_scanned": scanned, "lead_counts": dict(counts.most_common()),
-        "leads": listed, "leads_not_listed": len(leads) - len(listed),
+        "leads": listed, "leads_not_listed": len(leads) - len(listed), "skipped_agent_skills": agent_skills[:50],
         "notes": [
             "Leads, not findings. Read the code and look for a check elsewhere before reporting.",
             "SQL files show what was written, not what the live database has.",

@@ -327,6 +327,17 @@ def check_robots(root: Path) -> list[dict]:
     return issues
 
 
+def split_agent_skills(root: Path, folder: str, dirs: list[str], skipped: list[str]) -> list[str]:
+    """Leave out skills installed in a hidden folder such as .agents/skills. They are tooling, not
+    the project, and this skill ships examples with deliberate defects."""
+    here = Path(folder).relative_to(root)
+    if not any(part.startswith(".") for part in here.parts):
+        return dirs
+    found = [d for d in dirs if (Path(folder) / d / "SKILL.md").is_file()]
+    skipped += [(here / d).as_posix() for d in found]
+    return [d for d in dirs if d not in found]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=".", help="folder served as the site root")
@@ -335,8 +346,9 @@ def main() -> int:
     if not root.is_dir():
         parser.error(f"Not a directory: {root}")
     paths, templates = [], []
+    agent_skills: list[str] = []
     for folder, dirs, files in os.walk(root, followlinks=False):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        dirs[:] = split_agent_skills(root, folder, sorted(d for d in dirs if d not in SKIP_DIRS), agent_skills)
         paths += [Path(folder) / f for f in sorted(files) if f.lower().endswith((".html", ".htm"))]
         templates += [(Path(folder) / f).relative_to(root).as_posix() for f in sorted(files)
                       if Path(f).suffix.lower() in OTHER_TEMPLATES]
@@ -371,6 +383,7 @@ def main() -> int:
         "root": str(root), "html_files": len(pages), "issue_counts": dict(rules.most_common()),
         "site": site_issues, "files": report,
         "templates_not_checked_total": len(templates), "templates_not_checked": templates[:50],
+        "skipped_agent_skills": agent_skills[:50],
         "notes": [
             "Static parse only: no JavaScript, CSS, contrast, or keyboard checks.",
             "Files in templates_not_checked need reading by hand, or check the rendered page.",
