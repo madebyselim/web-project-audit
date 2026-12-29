@@ -121,7 +121,7 @@ Repeat this block for each issue:
 - **Nasıl doğrulanır:** B kullanıcısıyla aynı istek `404` dönmeli.
 - **Uygulanan düzeltme:** yok (salt denetim)
 
-The example is an illustration. Never copy its content into a real report.
+The example is an illustration, in Turkish to show translated field names. Never copy its content into a real report.
 
 ## 6. Release blockers
 
