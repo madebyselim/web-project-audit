@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 (2026-12-29)
+
+### Added
+- Install and usage instructions for Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, Junie, and Kiro.
+- Guidance for agents without a shell, browser, or network.
+- English request examples next to the Turkish ones.
+
+### Changed
+- The report uses the language of the request. Before, the skill assumed Turkish.
+
+### Fixed
+- When the skill was installed inside a project, `project_inventory.py`, `risk_leads.py`, and `static_html_check.py` listed its own example files, which have deliberate defects, as if they were part of the project. Installed skills are now left out and named in `skipped_agent_skills`.
+
 ## 1.1.0 (2026-12-28)
 
 ### Added
